@@ -238,6 +238,23 @@ func TestRunIgnoresItsOwnOutput(t *testing.T) {
 	}
 }
 
+func TestRunKeepsSourcesInCustomDir(t *testing.T) {
+	dir := volumeDir(t, "08. Том 8")
+	chapter(t, dir, "01.cbz", 1)
+	chapter(t, dir, "02.cbz", 2)
+	keep := filepath.Join(t.TempDir(), "backup")
+
+	if _, err := Run([]string{dir}, Options{DryRun: false, KeepDir: keep}); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(keep, "01.cbz")); err != nil {
+		t.Fatalf("chapter was not moved to the custom keep dir: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "_chapters")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("_chapters was created although a keep dir was given")
+	}
+}
+
 func TestRunDeleteSource(t *testing.T) {
 	dir := volumeDir(t, "07. Том 7")
 	chapter(t, dir, "01.cbz", 1)

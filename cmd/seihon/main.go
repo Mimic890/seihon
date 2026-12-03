@@ -25,7 +25,8 @@ func run() int {
 		pattern      = flag.String("pattern", "", "regexp with one capture group holding the volume number; when set, archives in a folder are grouped by volume")
 		nameTemplate = flag.String("name", "", `output name, "{volume}" is replaced with the volume name (default: folder name)`)
 		apply        = flag.Bool("yes", false, "write the volumes; without it seihon only reports")
-		deleteSource = flag.Bool("delete-source", false, "delete chapters after a verified merge instead of moving them to _chapters")
+		keepDir      = flag.String("keep-dir", "", "where to move chapters after a verified merge (default: _chapters next to the volume; relative paths are resolved against the volume folder)")
+		deleteSource = flag.Bool("delete-source", false, "delete chapters after a verified merge")
 		showVersion  = flag.Bool("version", false, "print the version and exit")
 	)
 	flag.Usage = func() {
@@ -62,6 +63,7 @@ flags:
 
 	opt := merge.Options{
 		NameTemplate: *nameTemplate,
+		KeepDir:      *keepDir,
 		DeleteSource: *deleteSource,
 		DryRun:       !*apply,
 		Out:          os.Stdout,

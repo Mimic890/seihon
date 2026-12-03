@@ -19,7 +19,9 @@ keeps the bytes untouched and verifies the result page by page before the volume
 - **Atomic output.** The archive is written under a temporary name and renamed only after
   verification passes, so a crash or a bad chapter never leaves a half volume behind.
 - **Sources are kept.** Chapters are moved into a `_chapters` subfolder of the volume, one move away
-  from being restored. `--delete-source` opts out.
+  from being restored. `--delete-source` opts out. If the folder is inside a library that a server
+  indexes, point `--keep-dir` outside that library: apps that watch a library react to files
+  disappearing and may clean up what they no longer see.
 - **Bad input is reported, not guessed.** A page that is not a readable image, an empty archive or a
   folder with a single chapter stops that volume with an error and a non-zero exit code.
 
@@ -63,7 +65,8 @@ volume number, and each group becomes its own archive.
 | `--yes` | actually write; without it nothing is touched |
 | `--pattern` | regexp with one capture group to group a flat folder by volume |
 | `--name` | output name, `{volume}` is substituted |
-| `--delete-source` | delete chapters after a verified merge instead of moving them to `_chapters` |
+| `--keep-dir` | where to move chapters after a merge (default `_chapters`; relative paths resolve against the volume folder) |
+| `--delete-source` | delete chapters after a verified merge instead of moving them |
 | `--version` | print the version |
 | `-h` | help |
 

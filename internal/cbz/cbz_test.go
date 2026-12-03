@@ -214,6 +214,21 @@ func TestVerifyDetectsReorderedAndMissingPages(t *testing.T) {
 	}
 }
 
+func TestWriteFileMakesTheVolumeWorldReadable(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "volume.cbz")
+	if err := WriteFile(path, []Page{{Name: "1.jpg", Data: jpegPage(t, 1)}}); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("stat: %v", err)
+	}
+	if got := info.Mode().Perm(); got != 0o644 {
+		t.Fatalf("volume mode is %o, want 644", got)
+	}
+}
+
 func TestWriteFileLeavesNothingBehindOnFailure(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "volume.cbz")

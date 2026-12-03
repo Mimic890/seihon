@@ -210,5 +210,10 @@ func WriteFile(path string, pages []Page) error {
 	if err := os.Rename(tmpName, path); err != nil {
 		return err
 	}
+	// CreateTemp leaves 0600 behind; a library file has to be readable by the
+	// server that indexes it.
+	if err := os.Chmod(path, 0o644); err != nil {
+		return err
+	}
 	return nil
 }

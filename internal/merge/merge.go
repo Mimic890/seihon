@@ -29,8 +29,12 @@ type Options struct {
 	// NameTemplate names the output file. "{volume}" is replaced with the
 	// volume name; the .cbz extension is added automatically.
 	NameTemplate string
+	// KeepDir is where the chapters are moved after a verified merge. It is
+	// resolved against the volume folder when relative; the default is
+	// _chapters next to the volume.
+	KeepDir string
 	// DeleteSource removes the chapters after a verified merge instead of
-	// moving them into _chapters.
+	// moving them into KeepDir.
 	DeleteSource bool
 	// DryRun reports what would happen without touching the disk.
 	DryRun bool
@@ -181,27 +185,33 @@ func mergeVolume(v Volume, opt Options) Result {
 	}
 	res.Written = true
 
-	if err := moveSources(v, opt.DeleteSource); err != nil {
+	if err := moveSources(v, opt); err != nil {
 		res.Err = err
 	}
 	return res
 }
 
 // moveSources gets the chapter archives out of the way once the volume exists.
-func moveSources(v Volume, deleteSource bool) error {
-	target := filepath.Join(v.Dir, chapterDir)
-	if !deleteSource {
-		if err := os.MkdirAll(target, 0o755); err != nil {
-			return err
-		}
-	}
-	for _, chapter := range v.Chapters {
-		if deleteSource {
+func moveSources(v Volume, opt Options) error {
+	if opt.DeleteSource {
+		for _, chapter := range v.Chapters {
 			if err := os.Remove(chapter); err != nil {
 				return err
 			}
-			continue
 		}
+		return nil
+	}
+	target := opt.KeepDir
+	if target == "" {
+		target = chapterDir
+	}
+	if !filepath.IsAbs(target) {
+		target = filepath.Join(v.Dir, target)
+	}
+	if err := os.MkdirAll(target, 0o755); err != nil {
+		return err
+	}
+	for _, chapter := range v.Chapters {
 		if err := os.Rename(chapter, filepath.Join(target, filepath.Base(chapter))); err != nil {
 			return err
 		}
